@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NeuroBloom Ultra - Premium Çocuk Gelişim Platformu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #2c1654 0%, #1a0b36 50%, #0d051d 100%);
+            --primary: #9d4edd;
+            --secondary: #4cc9f0;
+            --accent: #f72585;
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text: #ffffff;
+            --text-dim: #b3a2cf;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-gradient);
+            color: var(--text);
+        }
+
+        /* Mobil Cihaz Çerçevesi Simülasyonu (Masaüstü için) */
+        .app-container {
+            width: 100%;
+            height: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-gradient);
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        /* Canlı Katmanlı Arka Plan Parçacıkları */
+        .bg-particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-100px) scale(1.3); opacity: 0.7; }
+        }
+
+        /* Ekran Yönetimi */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: none;
+            flex-direction: column;
+            z-index: 10;
+            padding: 20px;
+            padding-bottom: 90px; /* Alt menü boşluğu */
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Glassmorphism Kart Yapısı */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* BAŞLANGIÇ / AÇILIŞ EKRANI */
+        #splash-screen {
+            z-index: 100;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding-bottom: 0;
+        }
+
+        .logo-container {
+            position: relative;
+            text-align: center;
+            animation: pulse 3s infinite alternate;
+        }
+
+        .logo-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(76, 201, 240, 0.5);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); }
+            100% { transform: scale(1.05); }
+        }
+
+        /* KULLANICI SEÇİM EKRANI */
+        #user-select-screen { z-index: 90; display: none; justify-content: center; align-items: center; }
+        .user-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-child { background: linear-gradient(135deg, #f72585, #7209b7); color: white; }
+        .btn-parent { background: linear-gradient(135deg, #4cc9f0, #4361ee); color: white; }
+        .btn-therapist { background: linear-gradient(135deg, #bfdbfe, #3b82f6); color: #1e3a8a; }
+
+        /* NEUROBOT KARAKTER TASARIMI (CSS Gelişmiş) */
+        .neurobot-wrapper {
+            position: relative;
+            width: 160px;
+            height: 180px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .neurobot {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #b5179e, #7209b7);
+            border-radius: 50% 50% 45% 45%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(181, 23, 158, 0.6);
+            animation: botBreathe 3s infinite ease-in-out;
+            cursor: pointer;
+        }
+
+        .neurobot-eyes {
+            display: flex;
+            justify-content: space-around;
+            width: 70px;
+            position: absolute;
+            top: 40px;
+            left: 25px;
+        }
+
+        .eye {
+            width: 22px;
+            height: 22px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: botBlink 4s infinite;
+        }
+
+        .pupil {
+            width: 10px;
+            height: 10px;
+            background: #0f052d;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .antenna {
+            position: absolute;
+            top: -25px;
+            left: 50px;
+            width: 20px;
+            height: 30px;
+            border-left: 4px solid #4cc9f0;
+            border-bottom-left-radius: 20px;
+        }
+        .antenna::after {
+            content: '🌸';
+            position: absolute;
+            top: -15px;
+            left: -12px;
+            font-size: 1.2rem;
+        }
+
+        .heart-core {
+            position: absolute;
+            bottom: 15px;
+            left: 50px;
+            font-size: 1.2rem;
+            color: var(--accent);
+            animation: pulse 1s infinite alternate;
+        }
+
+        .mouth {
+            position: absolute;
+            bottom: 40px;
+            left: 48px;
+            width: 24px;
+            height: 10px;
+            border-bottom: 4px solid #fff;
+            border-radius: 0 0 12px 12px;
+            transition: 0.2s;
+        }
+
+        .mouth.talking {
+            animation: botTalk 0.3s infinite alternate;
+        }
+
+        @keyframes botBreathe {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.02); }
+        }
+        @keyframes botBlink {
+            0%, 95%, 100% { transform: scaleY(1); }
+            97% { transform: scaleY(0.1); }
+        }
+        @keyframes botTalk {
+            0% { height: 4px; border-radius: 50%; }
+            100% { height: 16px; border-radius: 50%; }
+        }
+
+        /* Üst Gösterge Paneli */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            z-index: 11;
+        }
+        .profile-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--secondary); }
+        .stats-capsule {
+            background: rgba(0,0,0,0.4);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Duygu Analizi Alanı */
+        .emoji-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        .emoji-btn {
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background: none;
+            border: none;
+        }
+        .emoji-btn:hover, .emoji-btn.active { transform: scale(1.3); }
+
+        /* ALT GEZİNME MENÜSÜ */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            height: 75px;
+            background: rgba(18, 7, 38, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; }
+        .nav-item.active { color: var(--secondary); transform: translateY(-4px); }
+
+        /* EGZERSİZ KARTLARI VE KATEGORİLER */
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .ex-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .ex-card:active { transform: scale(0.95); }
+        .ex-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+
+        /* ÖZEL ETKİLEŞİMLİ DONANIM MODÜLLERİ (Kamera & Ses) */
+        .media-box {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .camera-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid var(--secondary);
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 0 20px var(--secondary);
+            transform: scaleX(-1); /* Ayna Modu */
+        }
+        .camera-circle video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .mic-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--accent);
+            transition: 0.3s;
+        }
+        .mic-btn.listening {
+            animation: pulse-mic 1s infinite alternate;
+            background: #4cc9f0;
+            box-shadow: 0 0 25px #4cc9f0;
+        }
+        @keyframes pulse-mic {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+
+        /* NEUROBOT ODASI VE SÜRÜKLE BIRAK SİSTEMİ */
+        .room-container {
+            width: 100%;
+            height: 260px;
+            background: linear-gradient(to bottom, #4a154b, #2c1654);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--glass-border);
+        }
+        .room-bg-elements {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.5rem;
+            opacity: 0.7;
+        }
+        .draggable-item {
+            position: absolute;
+            cursor: move;
+            font-size: 2.2rem;
+            z-index: 20;
+            transition: transform 0.1s;
+        }
+        .wardrobe-selector {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        .item-capsule {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 15px;
+            border-radius: 15px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        /* TALK BUBBLE */
+        .speech-bubble {
+            background: white;
+            color: #0d051d;
+            padding: 12px 18px;
+            border-radius: 20px;
+            position: absolute;
+            top: -50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 30;
+            width: max-content;
+            max-width: 200px;
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: white transparent;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="bg-particles">
+        <div class="particle" style="width: 80px; height: 80px; top: 10%; left: 10%;"></div>
+        <div class="particle" style="width: 120px; height: 120px; top: 60%; left: 70%; animation-delay: 3s;"></div>
+        <div class="particle" style="width: 50px; height: 50px; top: 40%; left: 80%; animation-delay: 5s;"></div>
+    </div>
+
+    <div id="splash-screen" class="screen active">
+        <div class="logo-container">
+            <h1 class="logo-title">NeuroBloom</h1>
+            <p style="color: var(--secondary); letter-spacing: 2px; margin-top: 10px;">ULTRA V5.0</p>
+        </div>
+        <button onclick="goToUserSelect()" class="glass-card" style="margin-top: 50px; color: white; border: none; padding: 12px 30px; font-weight: bold; cursor: pointer; border-radius: 50px;">Başla ✨</button>
+    </div>
+
+    <div id="user-select-screen" class="screen">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="font-family: 'Fredoka One';">Hoş Geldiniz!</h2>
+            <p style="color: var(--text-dim)">Lütfen kullanıcı profilini seçin.</p>
+        </div>
+        <button class="user-btn btn-child" onclick="loginAs('child')"><span>🧒 Çocuk Paneli</span> <i class="fa-solid fa-chevron-right"></i></button>
+        <button class="user-btn btn-parent" onclick="loginAs('parent')"><span>👨‍👩‍👦 Ebeveyn Odası</span> <i class="fa-solid fa-chevron-right"></i></button>
+        <button class="user-btn btn-therapist" onclick="loginAs('therapist')"><span>🩺 Uzman Terapist</span> <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <div id="home-screen" class="screen">
+        <div class="top-bar">
+            <div class="profile-info">
+                <div class="avatar" style="background: #f72585; display:flex; align-items:center; justify-content:center; font-weight:bold;">6+</div>
+                <div>
+                    <h4 style="font-size:1rem;">Kahraman</h4>
+                    <span style="font-size:0.75rem; color: var(--secondary);">Seviye <span id="lbl-level">1</span></span>
+                </div>
+            </div>
+            <div style="display:flex; gap: 8px;">
+                <div class="stats-capsule" style="color: #ffbe0b;"><i class="fa-solid fa-star"></i> <span id="lbl-xp">120</span> XP</div>
+                <div class="stats-capsule" style="color: #4cc9f0;"><i class="fa-solid fa-coins"></i> <span id="lbl-coins">45</span></div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <p style="font-weight: bold; font-size: 0.9rem;">Bugün nasıl hissediyorsun?</p>
+            <div class="emoji-row">
+                <button class="emoji-btn" onclick="selectMood('😀')">😀</button>
+                <button class="emoji-btn" onclick="selectMood('😄')">😄</button>
+                <button class="emoji-btn" onclick="selectMood('😐')">😐</button>
+                <button class="emoji-btn" onclick="selectMood('😔')">😔</button>
+                <button class="emoji-btn" onclick="selectMood('😢')">😢</button>
+            </div>
+        </div>
+
+        <div class="neurobot-wrapper">
+            <div id="talk-bubble" class="speech-bubble">Merhaba! Bugün harika bir gün!</div>
+            <div class="neurobot" onclick="triggerBotInteraction()">
+                <div class="antenna"></div>
+                <div class="neurobot-eyes">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+                <div id="bot-mouth" class="mouth"></div>
+                <div class="heart-core"><i class="fa-solid fa-heart"></i></div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 10px 0;"><small style="color: var(--text-dim)">NeuroBot'a dokunarak konuşabilirsin!</small></div>
+    </div>
+
+    <div id="exercises-screen" class="screen">
+        <h2 style="font-family:'Fredoka One'; margin-bottom: 15px;">Gelişim Akademisi</h2>
+        
+        <div class="exercise-grid">
+            <div class="ex-card" onclick="startExercise('Harf', 'A')"><span class="ex-icon">🔤</span><strong>Harf Egzersizi</strong><p style="font-size:0.75rem; color:var(--text-dim);">A, B, M, P, S sesleri</p></div>
+            <div class="ex-card" onclick="startExercise('Hece', 'BA')"><span class="ex-icon">🗣️</span><strong>Hece Dünyası</strong><p style="font-size:0.75rem; color:var(--text-dim);">BA, MA, RA ritimleri</p></div>
+            <div class="ex-card" onclick="startExercise('Kelime', 'Balık')"><span class="ex-icon">🐱</span><strong>Kelime Avı</strong><p style="font-size:0.75rem; color:var(--text-dim);">Eğlenceli nesneler</p></div>
+            <div class="ex-card" onclick="startExercise('Nefes', 'Balon')"><span class="ex-icon">🎈</span><strong>Balon Üfleme</strong><p style="font-size:0.75rem; color:var(--text-dim);">Nefes kontrolü</p></div>
+        </div>
+
+        <div id="active-exercise-zone" class="glass-card" style="display:none; margin-top: 20px; text-align: center;">
+            <h3 id="ex-title" style="color: var(--secondary);">Egzersiz Modu</h3>
+            <h1 id="ex-target" style="font-size: 3rem; margin: 15px 0; font-family:'Fredoka One';">A</h1>
+            
+            <div class="media-box">
+                <div class="camera-circle">
+                    <video id="webcam" autoplay playsinline muted></video>
+                </div>
+                <button id="btn-mic" class="mic-btn" onclick="toggleSpeechRecognition()"><i class="fa-solid fa-microphone"></i></button>
+                <p id="speech-result" style="font-weight: bold; color: var(--text-dim);">Mikrofona basıp sesi telaffuz et</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="neurobot-screen" class="screen">
+        <h2 style="font-family:'Fredoka One';">NeuroBot Odası</h2>
+        <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:10px;">Eşyaları sürükleyerek odayı dekore et!</p>
+
+        <div class="room-container" id="room-dropzone" ondragover="allowDrop(event)" ondrop="drop(event)">
+            <div class="room-bg-elements" id="room-time-indicator">🌙 ⭐</div>
+            <div style="position: absolute; bottom: 20px; left: calc(50% - 30px); font-size: 3.5rem; z-index: 5;">🤖</div>
+            
+            <div class="draggable-item" id="item-plant" draggable="true" ondragstart="drag(event)" style="bottom: 10px; left: 20px;">🪴</div>
+            <div class="draggable-item" id="item-bear" draggable="true" ondragstart="drag(event)" style="bottom: 10px; right: 20px;">🧸</div>
+        </div>
+
+        <h3 style="margin-top:15px; font-size:1rem;">Gardırop & Mağaza (Bloom Coin)</h3>
+        <div class="wardrobe-selector">
+            <div class="item-capsule" onclick="buyItem('🎩', 10)">🎩 Silindir Şapka (10🪙)</div>
+            <div class="item-capsule" onclick="buyItem('🕶️', 15)">🕶️ Havalı Gözlük (15🪙)</div>
+            <div class="item-capsule" onclick="buyItem('🚀', 30)">🚀 Uzay Sırt Çantası (30🪙)</div>
+            <div class="item-capsule" onclick="buyItem('🌸', 5)">🌸 Çiçek Taç (5🪙)</div>
+        </div>
+    </div>
+
+    <div id="progress-screen" class="screen">
+        <h2 style="font-family:'Fredoka One'; margin-bottom:15px;">Gelişim Analitiği</h2>
+        <div class="glass-card">
+            <canvas id="analyticsChart" width="100%" height="200"></canvas>
+        </div>
+        <div class="glass-card">
+            <h4>Kazanılan Başarı Rozetleri</h4>
+            <div style="display:flex; gap:10px; margin-top:10px; font-size:1.8rem;">
+                <span title="İlk Egzersiz">🏅</span>
+                <span title="7 Gün Seri">🔥</span>
+                <span title="Ses Ustası">👑</span>
+                <span style="opacity: 0.3;" title="Kilitli Rozet">🔒</span>
+            </div>
+        </div>
+        <button onclick="downloadReport()" class="user-btn btn-parent" style="font-size:1rem; padding:12px;"><i class="fa-solid fa-file-pdf"></i> Uzman Klinik Raporu İndir (PDF)</button>
+    </div>
+
+    <div class="bottom-nav" id="app-nav" style="display:none;">
+        <div class="nav-item active" onclick="switchTab('home', this)"><i class="fa-solid fa-house"></i>Ana Sayfa</div>
+        <div class="nav-item" onclick="switchTab('exercises', this)"><i class="fa-solid fa-gamepad"></i>Egzersizler</div>
+        <div class="nav-item" onclick="switchTab('neurobot', this)"><i class="fa-solid fa-robot"></i>Bot Odası</div>
+        <div class="nav-item" onclick="switchTab('progress', this)"><i class="fa-solid fa-chart-line"></i>İlerleme</div>
+        <div class="nav-item" onclick="logout()"><i class="fa-solid fa-user-gear"></i>Profil</div>
+    </div>
+</div>
+
+<script>
+    // GLOBAL STATE MANAGEMENT
+    let state = {
+        xp: parseInt(localStorage.getItem('nb_xp')) || 120,
+        coins: parseInt(localStorage.getItem('nb_coins')) || 45,
+        level: 1,
+        activeTab: 'home',
+        recognition: null,
+        isListening: false,
+        currentTarget: ''
+    };
+
+    // APPLİCATİON İNİTİALİZATİON
+    document.addEventListener("DOMContentLoaded", () => {
+        updateUIStats();
+        initSpeechRecognition();
+        updateRoomTime();
+    });
+
+    function updateUIStats() {
+        state.level = Math.floor(state.xp / 100) + 1;
+        document.getElementById('lbl-xp').innerText = state.xp;
+        document.getElementById('lbl-coins').innerText = state.coins;
+        document.getElementById('lbl-level').innerText = state.level;
+        localStorage.setItem('nb_xp', state.xp);
+        localStorage.setItem('nb_coins', state.coins);
+    }
+
+    function goToUserSelect() {
+        document.getElementById('splash-screen').style.display = 'none';
+        document.getElementById('user-select-screen').style.display = 'flex';
+    }
+
+    function loginAs(role) {
+        document.getElementById('user-select-screen').style.display = 'none';
+        document.getElementById('app-nav').style.display = 'flex';
+        
+        if(role === 'child' || role === 'parent' || role === 'therapist') {
+            switchTab('home', document.querySelector('.nav-item'));
+        }
+        initChart();
+    }
+
+    function logout() {
+        document.getElementById('app-nav').style.display = 'none';
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('user-select-screen').style.display = 'flex';
+    }
+
+    // TAB SYSTEM SWITCHER
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        document.getElementById(`${tabId}-screen`).classList.add('active');
+        if(element) element.classList.add('active');
+        
+        // Stop multimedia systems if leaving activity space
+        if (tabId !== 'exercises') {
+            stopCamera();
+        }
+    }
+
+    // NEUROBOT SÖZEL ETKİLEŞİM VE ANİMASYONLARI
+    const botLines = [
+        "Harika gidiyorsun! 🌟",
+        "Bugün birlikte çalışalım mı? 🚀",
+        "Seninle gurur duyuyorum! 🥰",
+        "Yeni bir görev seni bekliyor! 🌸"
+    ];
+
+    function triggerBotInteraction() {
+        const bubble = document.getElementById('talk-bubble');
+        const mouth = document.getElementById('bot-mouth');
+        const randomLine = botLines[Math.floor(Math.random() * botLines.length)];
+        
+        bubble.innerText = randomLine;
+        bubble.style.display = 'block';
+        mouth.classList.add('talking');
+
+        // Web Speech API Synthesis (Konuşma Sentezi)
+        if ('speechSynthesis' in window) {
+            let utterance = new SpeechSynthesisUtterance(randomLine.replace(/[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDC00-\uDFFF]/g, ""));
+            utterance.lang = 'tr-TR';
+            utterance.onend = () => mouth.classList.remove('talking');
+            window.speechSynthesis.speak(utterance);
+        } else {
+            setTimeout(() => mouth.classList.remove('talking'), 2000);
+        }
+
+        setTimeout(() => bubble.style.display = 'none', 3500);
+    }
+
+    // EGZERSİZ ALANI VE MULTİMEDYA YÖNETİMİ
+    function startExercise(type, target) {
+        state.currentTarget = target;
+        document.getElementById('ex-title').innerText = `${type} Egzersizi`;
+        document.getElementById('ex-target').innerText = target;
+        document.getElementById('active-exercise-zone').style.display = 'block';
+        
+        startCamera();
+    }
+
+    function startCamera() {
+        const video = document.getElementById('webcam');
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => console.log("Kamera erişim hatası: ", err));
+        }
+    }
+
+    function stopCamera() {
+        const video = document.getElementById('webcam');
+        if (video && video.srcObject) {
+            video.srcObject.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    // SES TANIMA SİSTEMİ (Web Speech API)
+    function initSpeechRecognition() {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            state.recognition = new SpeechRecognition();
+            state.recognition.lang = 'tr-TR';
+            state.recognition.continuous = false;
+            state.recognition.interimResults = false;
+
+            state.recognition.onresult = function(event) {
+                const resultText = event.results[0][0].transcript.toLowerCase().trim();
+                document.getElementById('speech-result').innerText = `Duyulan: "${resultText}"`;
+                
+                if (resultText.includes(state.currentTarget.toLowerCase())) {
+                    triggerSuccessReward();
+                } else {
+                    document.getElementById('speech-result').style.color = '#f72585';
+                    setTimeout(() => { document.getElementById('speech-result').style.color = 'var(--text-dim)'; }, 2000);
+                }
+            };
+
+            state.recognition.onend = () => {
+                state.isListening = false;
+                document.getElementById('btn-mic').classList.remove('listening');
+            };
+        }
+    }
+
+    function toggleSpeechRecognition() {
+        if(!state.recognition) {
+            alert("Tarayıcınız ses tanıma teknolojisini desteklemiyor.");
+            return;
+        }
+        if (state.isListening) {
+            state.recognition.stop();
+        } else {
+            state.isListening = true;
+            document.getElementById('btn-mic').classList.add('listening');
+            document.getElementById('speech-result').innerText = "Dinleniyor, konuşun...";
+            state.recognition.start();
+        }
+    }
+
+    function triggerSuccessReward() {
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        state.xp += 25;
+        state.coins += 5;
+        updateUIStats();
+        document.getElementById('speech-result').innerHTML = "<span style='color:#4cc9f0;'>🌟 Harika Telaffuz! +25 XP</span>";
+    }
+
+    // SÜRÜKLE BIRAK SİSTEMİ (Drag and Drop API)
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const draggedElement = document.getElementById(data);
+        const rect = document.getElementById('room-dropzone').getBoundingClientRect();
+        
+        let offsetX = ev.clientX - rect.left - 20;
+        let offsetY = ev.clientY - rect.top - 20;
+        
+        draggedElement.style.left = offsetX + 'px';
+        draggedElement.style.top = offsetY + 'px';
+        draggedElement.style.bottom = 'auto';
+        draggedElement.style.right = 'auto';
+    }
+
+    function buyItem(emoji, cost) {
+        if(state.coins >= cost) {
+            state.coins -= cost;
+            updateUIStats();
+            
+            // Yeni eşyayı odaya ekle
+            const newItem = document.createElement('div');
+            newItem.className = 'draggable-item';
+            newItem.id = 'bought-' + Date.now();
+            newItem.draggable = true;
+            newItem.ondragstart = drag;
+            newItem.innerText = emoji;
+            newItem.style.top = '50px';
+            newItem.style.left = '50px';
+            
+            document.getElementById('room-dropzone').appendChild(newItem);
+            confetti({ particleCount: 30, spread: 40 });
+        } else {
+            alert("Yetersiz Bloom Coin! Egzersiz tamamlayarak coin kazanabilirsin.");
+        }
+    }
+
+    // GÜNDÜZ / GECE GÖSTERGESİ (Gerçek Zamanlı)
+    function updateRoomTime() {
+        const hour = new Date().getHours();
+        const indicator = document.getElementById('room-time-indicator');
+        if(hour >= 6 && hour < 18) {
+            indicator.innerText = "☀️ 🌤️";
+        } else {
+            indicator.innerText = "🌙 ⭐";
+        }
+    }
+
+    // DUYGU ANALİZİ GRAFİK KAYDI
+    function selectMood(emoji) {
+        alert(`Duygu durumun kaydedildi: ${emoji} - Gelişim grafiğine eklendi.`);
+    }
+
+    // CHART.JS ENTEGRASYONU
+    function initChart() {
+        const ctx = document.getElementById('analyticsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                datasets: [{
+                    label: 'Ses Doğruluk Oranı (%)',
+                    data: [65, 70, 68, 74, 82, 85, 90],
+                    borderColor: '#4cc9f0',
+                    backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    x: { ticks: { color: '#b3a2cf' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#b3a2cf' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+    }
+
+    function downloadReport() {
+        alert("Klinik PDF Raporu hazırlanıyor... Gelişim ve artikülasyon analizi indirilmeye hazır.");
+    }
+</script>
+</body>
+</html>
